@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Uso de la Coma</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #ede8de;
+    --card: #faf8f3;
+    --border: #d4cfc2;
+    --border2: #c2bdb0;
+    --accent: #2d4a3e;
+    --accent2: #4a7c5f;
+    --gold: #8b6914;
+    --gold2: #b8891a;
+    --text: #1a1814;
+    --muted: #7a7468;
+    --correct: #2d5a3d;
+    --wrong: #7a2929;
+    --correct-bg: #dff0e4;
+    --wrong-bg: #f5dede;
+    --correct-border: #7abd94;
+    --wrong-border: #d48888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* Subtle paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 60px 28px 100px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    margin-bottom: 56px;
+    padding-bottom: 40px;
+    border-bottom: 2px solid var(--accent);
+    position: relative;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .comma-deco {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 180px;
+    line-height: 0.7;
+    color: var(--accent);
+    opacity: 0.07;
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    pointer-events: none;
+    user-select: none;
+    font-weight: 700;
+  }
+
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .label::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 7vw, 66px);
+    font-weight: 700;
+    line-height: 1.0;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+
+  h1 .comma-accent {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 480px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── RULE REFERENCE STRIP ── */
+  .rules-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+
+  .rule-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 6px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    cursor: default;
+  }
+
+  .rule-chip span {
+    color: var(--accent);
+    margin-right: 5px;
+    font-weight: 700;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-bottom: 40px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+
+  /* ── SECTION ── */
+  .section-block {
+    margin-top: 52px;
+    margin-bottom: 4px;
+  }
+
+  .section-block:first-child { margin-top: 0; }
+
+  .section-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .rule-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    opacity: 0.18;
+    width: 36px;
+    text-align: center;
+  }
+
+  .section-info { flex: 1; }
+
+  .section-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .section-example {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .section-line-h {
+    height: 1px;
+    background: var(--border2);
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    margin-bottom: 20px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 28px 28px 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+  }
+
+  .q-num-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--border2);
+    letter-spacing: 0.1em;
+  }
+
+  .question-card.answered-correct {
+    border-color: var(--correct-border);
+    background: var(--correct-bg);
+  }
+
+  .question-card.answered-wrong {
+    border-color: var(--wrong-border);
+    background: var(--wrong-bg);
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.45;
+    font-weight: 400;
+  }
+
+  .question-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .question-text strong {
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  /* Sentence display with blanks */
+  .sentence-display {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 12px 18px;
+    margin: -4px 0 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 21px;
+    font-style: italic;
+    color: var(--text);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 28px;
+    border-bottom: 2px solid var(--gold);
+    color: var(--gold2);
+    font-style: normal;
+    font-weight: 600;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .option-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px 18px;
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.45;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+
+  .opt-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    padding-top: 2px;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+    opacity: 0.75;
+  }
+
+  .option-btn.correct {
+    background: #d0ecda;
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 500;
+  }
+
+  .option-btn.wrong {
+    background: #f0d0d0;
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .option-btn.reveal-correct {
+    background: #d8edd8;
+    border-color: var(--correct-border);
+    color: var(--correct);
+    opacity: 0.7;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 14px;
+    display: none;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback .fb-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .feedback.correct-fb {
+    background: #c4e8d0;
+    border-left: 3px solid var(--correct);
+    color: #1e4a2e;
+  }
+
+  .feedback.correct-fb .fb-tag { color: var(--correct); }
+
+  .feedback.wrong-fb {
+    background: #ead0d0;
+    border-left: 3px solid var(--wrong);
+    color: #5a1a1a;
+  }
+
+  .feedback.wrong-fb .fb-tag { color: var(--wrong); }
+
+  /* ── SCORE PANEL ── */
+  .score-panel {
+    display: none;
+    background: var(--accent);
+    border-radius: 4px;
+    padding: 52px 44px;
+    text-align: center;
+    margin-top: 60px;
+    position: relative;
+    overflow: hidden;
+    color: #e8f0ec;
+  }
+
+  .score-panel::before {
+    content: ',';
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 500px;
+    line-height: 1;
+    font-weight: 700;
+    color: rgba(255,255,255,0.04);
+    right: -60px;
+    top: -80px;
+    pointer-events: none;
+  }
+
+  .score-panel.show { display: block; }
+
+  .score-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(200,230,210,0.7);
+    margin-bottom: 16px;
+  }
+
+  .score-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 14vw, 110px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .score-of {
+    font-size: 16px;
+    color: rgba(200,230,210,0.75);
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .score-msg {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: #c8e8d8;
+    max-width: 420px;
+    margin: 0 auto 36px;
+    line-height: 1.5;
+  }
+
+  .score-grid {
+    display: flex;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    max-width: 440px;
+    margin: 0 auto 32px;
+  }
+
+  .sg-item {
+    flex: 1;
+    padding: 16px 10px;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .sg-item:last-child { border-right: none; }
+
+  .sg-val {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+
+  .sg-val.c { color: #8ee8a8; }
+  .sg-val.w { color: #e88e8e; }
+  .sg-val.p { color: #e8d08e; }
+
+  .sg-lbl {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(200,230,210,0.55);
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.7);
+  }
+
+  /* cat breakdown */
+  .cat-breakdown {
+    margin-top: 36px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding-top: 28px;
+    text-align: left;
+  }
+
+  .cat-bd-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(200,230,210,0.5);
+    margin-bottom: 18px;
+  }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+
+  .cat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: rgba(200,230,210,0.6);
+    width: 180px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cat-bar-bg {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .cat-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6ec488, #a8e4b8);
+    border-radius: 3px;
+    transition: width 1.2s ease;
+    width: 0%;
+  }
+
+  .cat-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #8ee8a8;
+    width: 38px;
+    text-align: right;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card { animation: slideUp 0.35s ease both; }
+
+  @media (max-width: 600px) {
+    .cat-label { width: 120px; font-size: 8px; }
+    .score-panel { padding: 36px 24px; }
+    .rules-strip { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="comma-deco">,</div>
+    <div class="label">Ortografía · Español</div>
+    <h1>El Uso de la<br><span class="comma-accent">Coma</span></h1>
+    <p class="subtitle">Pon a prueba tu dominio de los siete usos principales de la coma en español. Identifica, corrige y justifica.</p>
+  </header>
+
+  <div class="rules-strip">
+    <div class="rule-chip"><span>Regla 1</span>Sucesión de elementos</div>
+    <div class="rule-chip"><span>Regla 2</span>Oraciones yuxtapuestas</div>
+    <div class="rule-chip"><span>Regla 3</span>Antes de pero / aunque / sino</div>
+    <div class="rule-chip"><span>Regla 4</span>Vocativo</div>
+    <div class="rule-chip"><span>Regla 5</span>Expresiones intercaladas</div>
+    <div class="rule-chip"><span>Regla 6</span>Orden invertido</div>
+    <div class="rule-chip"><span>Regla 7</span>Aposición</div>
+  </div>
+
+  <div id="quizArea">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressText">0 / 0 respondidas</span>
+        <span id="progressScore">✓ 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+    </div>
+    <div id="questionsContainer"></div>
+  </div>
+
+  <div class="score-panel" id="scorePanel">
+    <div class="score-eyebrow">Resultado Final</div>
+    <div class="score-number" id="scoreNum">0</div>
+    <div class="score-of" id="scoreOf">de 0 correctas</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div class="score-grid">
+      <div class="sg-item"><span class="sg-val c" id="bC">0</span><span class="sg-lbl">Correctas</span></div>
+      <div class="sg-item"><span class="sg-val w" id="bW">0</span><span class="sg-lbl">Incorrectas</span></div>
+      <div class="sg-item"><span class="sg-val p" id="bP">0%</span><span class="sg-lbl">Porcentaje</span></div>
+    </div>
+    <button class="restart-btn" onclick="restart()">↺ Intentar de nuevo</button>
+    <div class="cat-breakdown">
+      <div class="cat-bd-title">Desempeño por regla</div>
+      <div id="catBreakdown"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+
+  // ── REGLA 1: Sucesión de elementos ──
+  { cat: "R1 · Sucesión de elementos", q: '¿Cuál oración usa correctamente la coma para separar elementos en una serie?', opts: ['Compré pan, leche, huevos y queso.', 'Compré pan, leche, huevos, y queso.', 'Compré pan leche huevos y queso.', 'Compré, pan, leche, huevos y queso.'], ans: 0, fb: 'En una serie, se separan los elementos con coma excepto antes del último, que va precedido de "y". La segunda opción añade una coma innecesaria antes de "y".' },
+  { cat: "R1 · Sucesión de elementos", q: '¿Qué corrección necesita: <em>"Los colores del semáforo son rojo verde y amarillo"</em>?', opts: ['Los colores del semáforo son: rojo verde y amarillo.', 'Los colores del semáforo son rojo, verde y amarillo.', 'Los colores del semáforo son rojo, verde, y amarillo.', 'Los, colores del semáforo son rojo verde y amarillo.'], ans: 1, fb: 'Se coloca coma después de cada elemento de la serie excepto antes de la conjunción final "y".' },
+  { cat: "R1 · Sucesión de elementos", q: 'En una lista con "e" en lugar de "y", ¿cómo van las comas? Ej: <em>"Traje kiwis fresas e higos"</em>.', opts: ['Traje kiwis, fresas, e higos.', 'Traje kiwis, fresas e higos.', 'Traje kiwis fresas, e higos.', 'Traje, kiwis, fresas e higos.'], ans: 1, fb: 'La regla no cambia con "e": se pone coma entre los elementos anteriores, pero no antes de la conjunción final.' },
+  { cat: "R1 · Sucesión de elementos", q: '¿Cuál es la puntuación correcta para: <em>"Visitamos Madrid Barcelona Valencia y Sevilla"</em>?', opts: ['Visitamos Madrid, Barcelona, Valencia y Sevilla.', 'Visitamos Madrid, Barcelona, Valencia, y Sevilla.', 'Visitamos Madrid Barcelona, Valencia y Sevilla.', 'Visitamos, Madrid, Barcelona, Valencia y Sevilla.'], ans: 0, fb: 'Coma tras cada elemento de la enumeración salvo antes de la conjunción "y" que une el penúltimo con el último.' },
+  { cat: "R1 · Sucesión de elementos", q: '¿Por qué está bien escrito: <em>"Llegó, vio y venció"</em>?', opts: ['Porque la coma antes de "y" es siempre obligatoria.', 'En series de verbos coordinados también se separan con coma salvo el último.', 'Porque "ver" y "vencer" son sinónimos.', 'No está bien escrito; sobra la primera coma.'], ans: 1, fb: 'Las series de verbos también siguen la regla de sucesión: coma entre elementos, sin coma antes del último nexo "y".' },
+  { cat: "R1 · Sucesión de elementos", q: 'Señala el único error en: <em>"Era alto, delgado, rubio, y muy simpático"</em>.', opts: ['Falta coma después de "alto".', 'Sobra la coma después de "rubio" (antes de "y").', 'Falta coma después de "simpático".', 'No hay ningún error.'], ans: 1, fb: 'En enumeraciones, la coma antes de la conjunción "y" final es incorrecta en español normativo.' },
+  { cat: "R1 · Sucesión de elementos", q: '¿Cuántas comas son necesarias en: <em>"Necesito harina azúcar mantequilla y huevos para el pastel"</em>?', opts: ['Una sola coma.', 'Dos comas.', 'Tres comas.', 'Cuatro comas.'], ans: 1, fb: 'Se necesitan dos comas: "harina, azúcar, mantequilla y huevos". Los cuatro elementos requieren coma entre el primero y el segundo, y entre el segundo y el tercero.' },
+
+  // ── REGLA 2: Oraciones yuxtapuestas ──
+  { cat: "R2 · Oraciones yuxtapuestas", q: '¿Cuál oración usa correctamente la coma para separar oraciones yuxtapuestas?', opts: ['Llegué tarde, la reunión ya había empezado.', 'Llegué tarde la reunión ya había empezado.', 'Llegué, tarde la reunión, ya había empezado.', 'Llegué tarde. La reunión, ya había empezado.'], ans: 0, fb: 'Las oraciones yuxtapuestas (unidas sin conjunción) se separan con coma para indicar la pausa entre ideas relacionadas.' },
+  { cat: "R2 · Oraciones yuxtapuestas", q: '¿Por qué se usa la coma en <em>"Sonó el despertador, me levanté de un salto"</em>?', opts: ['Porque hay una conjunción omitida y la coma la reemplaza.', 'Porque las dos oraciones son independientes y relacionadas, unidas por yuxtaposición.', 'Porque "despertador" es un vocativo.', 'No debería haber coma; es un error.'], ans: 1, fb: 'La yuxtaposición une oraciones independientes sin conjunción; la coma señala la pausa y la relación entre ellas.' },
+  { cat: "R2 · Oraciones yuxtapuestas", q: '¿Cuál opción puntúa correctamente la secuencia de tres oraciones?', opts: ['Vino el médico, revisó al paciente, recetó el tratamiento.', 'Vino el médico revisó al paciente recetó el tratamiento.', 'Vino el médico, revisó al paciente recetó, el tratamiento.', 'Vino, el médico revisó, al paciente recetó el tratamiento.'], ans: 0, fb: 'Cada oración de la secuencia se separa con coma; el efecto es una narración ágil y encadenada.' },
+  { cat: "R2 · Oraciones yuxtapuestas", q: '¿En cuál caso la coma NO corresponde a yuxtaposición de oraciones?', opts: ['Salí a correr, el sol ya calentaba fuerte.', 'Abrió la puerta, entró en silencio, dejó las llaves.', 'Compré manzanas, peras y uvas.', 'Llovía sin parar, los niños jugaban igual.'], ans: 2, fb: '"Manzanas, peras y uvas" es una enumeración (Regla 1), no una yuxtaposición de oraciones.' },
+  { cat: "R2 · Oraciones yuxtapuestas", q: 'La oración <em>"Oímos el disparo pensamos en Jorge salimos corriendo"</em> necesita:', opts: ['Punto y coma entre cada oración.', 'Coma después de "disparo" y después de "Jorge".', 'Solo un punto final.', 'Dos puntos al inicio.'], ans: 1, fb: 'Las tres oraciones yuxtapuestas se separan con coma: "Oímos el disparo, pensamos en Jorge, salimos corriendo."' },
+  { cat: "R2 · Oraciones yuxtapuestas", q: '¿Cuál secuencia expresa mejor el paso rápido del tiempo mediante yuxtaposición?', opts: ['Nació y creció y se casó y murió.', 'Nació, creció, se casó, murió.', 'Nació; creció; se casó; murió.', 'Nació. Creció. Se casó. Murió.'], ans: 1, fb: 'La yuxtaposición con comas crea un ritmo ágil e ininterrumpido que transmite el paso veloz del tiempo.' },
+
+  // ── REGLA 3: Antes de pero / aunque / sino / mas ──
+  { cat: "R3 · Pero / aunque / sino / mas", q: '¿Cuál oración está correctamente puntuada?', opts: ['Me gustaría ir pero no tengo dinero.', 'Me gustaría ir, pero no tengo dinero.', 'Me gustaría ir. Pero no tengo dinero.', 'Me gustaría, ir pero no tengo dinero.'], ans: 1, fb: 'Antes de "pero" se escribe coma cuando une dos oraciones con sentido adversativo.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: '¿Dónde va la coma en: <em>"No es alto sino muy bajo"</em>?', opts: ['No es alto, sino muy bajo.', 'No es, alto sino muy bajo.', 'No es alto sino, muy bajo.', 'No es alto sino muy, bajo.'], ans: 0, fb: '"Sino" de sentido adversativo (que contradice lo anterior) siempre va precedido de coma.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: 'Elige la puntuación correcta: <em>"Estudió mucho aunque no aprobó el examen"</em>.', opts: ['Estudió mucho, aunque no aprobó el examen.', 'Estudió, mucho aunque no aprobó el examen.', 'Estudió mucho aunque, no aprobó el examen.', 'Estudió mucho aunque no aprobó, el examen.'], ans: 0, fb: 'Antes de "aunque" con valor adversativo-concesivo se coloca coma.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: 'En la oración <em>"Llegó tarde mas terminó el trabajo"</em>, ¿qué corrección se necesita?', opts: ['Cambiar "mas" por "más".', 'Poner coma antes de "mas": Llegó tarde, mas terminó el trabajo.', 'Poner punto antes de "mas".', 'No necesita corrección.'], ans: 1, fb: '"Mas" (sin tilde) es una conjunción adversativa sinónima de "pero" y requiere coma antes.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: '¿Cuál oración NO necesita coma antes de la conjunción destacada?', opts: ['Quiero salir, pero llueve.', 'No quiero café, sino té.', 'Es difícil, aunque no imposible.', 'Comió y bebió hasta saciarse.'], ans: 3, fb: '"Y" es una conjunción copulativa, no adversativa. En enumeraciones simples no va precedida de coma.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: '¿Por qué en <em>"Era pobre pero honrado"</em> la coma es opcional?', opts: ['Porque "pero" nunca lleva coma.', 'Cuando la oración es muy corta y fluida, la coma antes de "pero" puede omitirse.', 'Porque "honrado" es un adjetivo.', 'La coma nunca es opcional; siempre va.'], ans: 1, fb: 'En oraciones breves y de ritmo ágil, la coma antes de "pero" puede omitirse si no hay ambigüedad. En oraciones largas es obligatoria.' },
+  { cat: "R3 · Pero / aunque / sino / mas", q: 'Selecciona la oración correctamente puntuada con "sino que":',  opts: ['No solo estudió, sino que también practicó.', 'No solo estudió sino, que también practicó.', 'No solo estudió sino que, también practicó.', 'No solo, estudió sino que también practicó.'], ans: 0, fb: '"Sino que" es una locución adversativa y también requiere coma antes: "No solo estudió, sino que también practicó."' },
+
+  // ── REGLA 4: Vocativo ──
+  { cat: "R4 · Vocativo", q: '¿Cómo se puntúa correctamente el vocativo en: <em>"Juan ven aquí por favor"</em>?', opts: ['Juan, ven aquí por favor.', 'Juan ven, aquí por favor.', 'Juan ven aquí, por favor.', 'Juan ven aquí por, favor.'], ans: 0, fb: 'El vocativo al inicio de la oración va seguido de coma: "Juan, ven aquí por favor."' },
+  { cat: "R4 · Vocativo", q: 'En <em>"Ven Carmen para que hablemos"</em>, ¿cómo deben ir las comas?', opts: ['Ven Carmen, para que hablemos.', 'Ven, Carmen, para que hablemos.', 'Ven, Carmen para que hablemos.', 'Ven Carmen para, que hablemos.'], ans: 1, fb: 'El vocativo en medio de la oración va entre comas: "Ven, Carmen, para que hablemos."' },
+  { cat: "R4 · Vocativo", q: '¿Cuál oración tiene el vocativo correctamente ubicado al final?', opts: ['Esto es para ti, amiga.', 'Esto, es para ti amiga.', 'Esto es, para ti, amiga.', 'Esto es para, ti amiga.'], ans: 0, fb: 'El vocativo al final de la oración va precedido de coma: "Esto es para ti, amiga."' },
+  { cat: "R4 · Vocativo", q: '¿Cuál es el error en: <em>"Por favor, señor, García, firme aquí"</em>?', opts: ['Falta coma después de "favor".', 'La coma después de "García" es incorrecta; "señor García" es un vocativo completo.', 'Falta coma después de "aquí".', 'No hay ningún error.'], ans: 1, fb: '"Señor García" es un vocativo compuesto; no debe separarse con coma internamente. Lo correcto: "Por favor, señor García, firme aquí."' },
+  { cat: "R4 · Vocativo", q: '¿Qué función tiene la coma en: <em>"No te vayas, hijo"</em>?', opts: ['Separa oraciones yuxtapuestas.', 'Precede una conjunción adversativa.', 'Separa el vocativo "hijo" del resto de la oración.', 'Indica una enumeración.'], ans: 2, fb: '"Hijo" es el vocativo (término con que se llama o se dirige uno a alguien) y se separa con coma del resto.' },
+  { cat: "R4 · Vocativo", q: '¿Cuál oración usa la coma de vocativo correctamente?', opts: ['Doctora, García puede pasar ahora.', 'Doctora García, puede pasar ahora.', 'Doctora García puede, pasar ahora.', 'Doctora García puede pasar, ahora.'], ans: 1, fb: '"Doctora García" es el vocativo completo (nombre y título); la coma va después del vocativo, no en su interior.' },
+  { cat: "R4 · Vocativo", q: 'Elige la opción que puntúa correctamente los dos vocativos: <em>"Hola María cómo estás amiga"</em>.', opts: ['Hola María, cómo estás amiga.', 'Hola, María, ¿cómo estás, amiga?', 'Hola, María ¿cómo estás amiga?', 'Hola María ¿cómo, estás amiga?'], ans: 1, fb: 'Tanto "María" (al inicio) como "amiga" (al final) son vocativos y deben ir entre comas o precedidos de ellas.' },
+
+  // ── REGLA 5: Expresiones intercaladas ──
+  { cat: "R5 · Expresiones intercaladas", q: '¿Cuál oración usa correctamente las comas con una expresión intercalada?', opts: ['Sin embargo no pudo terminar el trabajo.', 'Sin embargo, no pudo terminar el trabajo.', 'Sin, embargo no pudo terminar el trabajo.', 'Sin embargo no pudo, terminar el trabajo.'], ans: 1, fb: '"Sin embargo" es una expresión de enlace que se escribe entre comas cuando aparece al inicio o intercalada.' },
+  { cat: "R5 · Expresiones intercaladas", q: 'Elige la puntuación correcta: <em>"Es necesario que además lo digan en voz alta"</em>.', opts: ['Es necesario que, además, lo digan en voz alta.', 'Es necesario, que además lo digan en voz alta.', 'Es necesario que además, lo digan en voz alta.', 'Es necesario que además lo digan, en voz alta.'], ans: 0, fb: '"Además" intercalado dentro de la oración va entre comas.' },
+  { cat: "R5 · Expresiones intercaladas", q: '¿Cómo se puntúa: <em>"La propuesta es decir la fusión de ambas empresas fue aprobada"</em>?', opts: ['La propuesta, es decir, la fusión de ambas empresas fue aprobada.', 'La propuesta es decir, la fusión de ambas empresas fue aprobada.', 'La propuesta es decir la fusión, de ambas empresas fue aprobada.', 'La propuesta es, decir la fusión de ambas empresas, fue aprobada.'], ans: 0, fb: '"Es decir" es una expresión explicativa que siempre va entre comas cuando se intercala.' },
+  { cat: "R5 · Expresiones intercaladas", q: '¿Cuál de estas expresiones NO requiere comas cuando se intercala?', opts: ['sin embargo', 'no obstante', 'también (como parte de la oración principal)', 'por ejemplo'], ans: 2, fb: '"También" como parte orgánica de la oración no requiere comas. Las demás son conectores que sí deben ir entre comas.' },
+  { cat: "R5 · Expresiones intercaladas", q: 'Puntúa correctamente: <em>"El proyecto quizá salga antes de lo previsto"</em>.', opts: ['El proyecto quizá salga antes de lo previsto.', 'El proyecto, quizá, salga antes de lo previsto.', 'El proyecto quizá, salga antes de lo previsto.', 'El proyecto, quizá salga antes de lo previsto.'], ans: 1, fb: '"Quizá" intercalado con sentido dubitativo va entre comas: "El proyecto, quizá, salga antes de lo previsto."' },
+  { cat: "R5 · Expresiones intercaladas", q: '¿Por qué se escribe <em>"Por último, quiero agradecerles su presencia"</em> con coma?', opts: ['Porque "último" es un vocativo.', 'Porque "por último" es una expresión de enlace que va separada del resto.', 'Porque hay una enumeración.', 'Porque la oración es adversativa.'], ans: 1, fb: '"Por último" es un conector de cierre o secuencia y siempre va seguido de coma cuando abre la oración.' },
+  { cat: "R5 · Expresiones intercaladas", q: 'Selecciona la oración bien puntuada con "o sea":',  opts: ['Llegó muy tarde o sea a las 3 de la mañana.', 'Llegó muy tarde, o sea a las 3 de la mañana.', 'Llegó muy tarde, o sea, a las 3 de la mañana.', 'Llegó muy tarde o sea, a las 3 de la mañana.'], ans: 2, fb: '"O sea" es una expresión explicativa equivalente a "es decir" y debe ir entre comas: "muy tarde, o sea, a las 3 de la mañana."' },
+
+  // ── REGLA 6: Orden invertido ──
+  { cat: "R6 · Orden invertido", q: '¿Cuál oración refleja correctamente la regla de orden invertido con coma?', opts: ['Con unos pocos días de descanso se curaría.', 'Con unos pocos días de descanso, se curaría.', 'Se curaría, con unos pocos días de descanso.', 'Se curaría con, unos pocos días de descanso.'], ans: 1, fb: 'Cuando el complemento circunstancial precede al verbo principal (orden invertido), se separa con coma.' },
+  { cat: "R6 · Orden invertido", q: '¿Por qué NO necesita coma <em>"Se curaría con unos días de descanso"</em>?', opts: ['Porque es una oración demasiado corta.', 'Porque el complemento sigue al verbo (orden lógico); la coma se exige solo al invertir el orden.', 'Porque no hay conjunción.', 'Sí necesita coma; la oración está mal.'], ans: 1, fb: 'El orden lógico es Sujeto-Verbo-Complemento. Solo cuando el complemento antecede al verbo se coloca coma.' },
+  { cat: "R6 · Orden invertido", q: 'Elige la puntuación correcta: <em>"En aquella época todos vivían de la pesca"</em>.', opts: ['En aquella época todos vivían de la pesca.', 'En aquella época, todos vivían de la pesca.', 'En aquella época todos, vivían de la pesca.', 'En, aquella época todos vivían de la pesca.'], ans: 1, fb: 'El complemento de tiempo "En aquella época" va al frente (orden invertido), por lo que se separa con coma.' },
+  { cat: "R6 · Orden invertido", q: '¿Cuál oración NO requiere coma por inversión?', opts: ['Después de cenar, salimos a caminar.', 'Si llueve, cancelaremos el partido.', 'María llegó temprano ayer.', 'Al amanecer, el cielo se teñía de rojo.'], ans: 2, fb: '"María llegó temprano ayer" tiene el orden sujeto-verbo-complemento de tiempo al final: es el orden lógico, sin inversión.' },
+  { cat: "R6 · Orden invertido", q: 'Puntúa correctamente: <em>"En el fondo de su corazón sabía que tenía razón"</em>.', opts: ['En el fondo de su corazón sabía que tenía razón.', 'En el fondo de su corazón, sabía que tenía razón.', 'En el fondo, de su corazón sabía que tenía razón.', 'En el fondo de su corazón sabía que, tenía razón.'], ans: 1, fb: 'El complemento circunstancial largo "En el fondo de su corazón" precede al verbo, así que va seguido de coma.' },
+  { cat: "R6 · Orden invertido", q: 'En la oración <em>"Cuando seas mayor lo entenderás"</em>, la coma va:', opts: ['Después de "mayor": Cuando seas mayor, lo entenderás.', 'Después de "cuando": Cuando, seas mayor lo entenderás.', 'No necesita coma.', 'Antes de "lo": Cuando seas mayor lo, entenderás.'], ans: 0, fb: 'La cláusula condicional o temporal al inicio ("Cuando seas mayor") antecede a la principal, por lo que se separa con coma.' },
+  { cat: "R6 · Orden invertido", q: '¿En cuál oración la coma por inversión es INCORRECTA?', opts: ['Desde pequeño, siempre quiso ser médico.', 'Al día siguiente, recibieron la noticia.', 'Corrió, muy rápido hacia la meta.', 'Por esas razones, decidieron renunciar.'], ans: 2, fb: '"Corrió muy rápido hacia la meta" tiene el orden normal (sujeto-verbo-complemento); la coma interrumpe incorrectamente la relación entre el verbo y su adverbio.' },
+
+  // ── REGLA 7: Aposición ──
+  { cat: "R7 · Aposición", q: '¿Cuál oración separa correctamente la aposición con comas?', opts: ['Les presento a Luis mi hermano mayor.', 'Les presento a Luis, mi hermano mayor.', 'Les presento, a Luis mi hermano mayor.', 'Les presento a Luis mi hermano, mayor.'], ans: 1, fb: '"Mi hermano mayor" es una aposición explicativa y se separa del sustantivo al que amplía con una coma.' },
+  { cat: "R7 · Aposición", q: '¿Qué es una aposición?', opts: ['Una conjunción adversativa.', 'Una expresión nominal que sigue a un sustantivo para explicarlo o identificarlo.', 'Un vocativo que abre la oración.', 'Un complemento circunstancial de lugar.'], ans: 1, fb: 'La aposición es un sustantivo o grupo nominal que se pone junto a otro para explicarlo: "Madrid, la capital de España, es vibrante."' },
+  { cat: "R7 · Aposición", q: 'Puntúa correctamente: <em>"Cervantes el autor del Quijote nació en 1547"</em>.', opts: ['Cervantes, el autor del Quijote, nació en 1547.', 'Cervantes el autor del Quijote, nació en 1547.', 'Cervantes, el autor del Quijote nació en 1547.', 'Cervantes el autor, del Quijote nació en 1547.'], ans: 0, fb: 'La aposición "el autor del Quijote" va entre comas porque es explicativa (añade información sobre Cervantes).' },
+  { cat: "R7 · Aposición", q: '¿Cuál oración tiene una aposición correctamente puntuada?', opts: ['Mi amigo Pedro llegó tarde.', 'Mi amigo, Pedro, llegó tarde.', 'Mi amigo Pedro, llegó tarde.', 'Mi amigo, Pedro llegó tarde.'], ans: 1, fb: '"Pedro" es una aposición explicativa de "mi amigo"; debe ir entre comas: "Mi amigo, Pedro, llegó tarde."' },
+  { cat: "R7 · Aposición", q: 'En <em>"El río Amazonas es el más caudaloso del mundo"</em>, ¿necesita comas "Amazonas"?', opts: ['Sí, siempre: "El río, Amazonas, es el más…"', 'No, porque "Amazonas" es una aposición especificativa que identifica cuál río.', 'Sí, solo una coma antes: "El río Amazonas, es el más…"', 'No porque "Amazonas" es un adjetivo.'], ans: 1, fb: 'La aposición especificativa (que identifica y no puede eliminarse sin cambiar el sentido) no lleva comas; solo la aposición explicativa las lleva.' },
+  { cat: "R7 · Aposición", q: '¿Por qué "Bogotá" necesita comas en: <em>"Colombia tiene su capital Bogotá en los Andes"</em>?', opts: ['Porque es un vocativo.', 'Porque es una aposición explicativa: podría omitirse sin cambiar el sentido esencial.', 'Porque es un complemento de lugar.', 'No necesita comas.'], ans: 1, fb: '"Bogotá" especifica la capital, pero el lector ya sabe de cuál capital se habla; es explicativa: "Colombia tiene su capital, Bogotá, en los Andes."' },
+  { cat: "R7 · Aposición", q: 'Escoge la oración bien puntuada:', opts: ['Mi profesora, la Dra. Ramos enseña literatura.', 'Mi profesora la Dra. Ramos, enseña literatura.', 'Mi profesora, la Dra. Ramos, enseña literatura.', 'Mi profesora la Dra., Ramos enseña literatura.'], ans: 2, fb: '"La Dra. Ramos" es una aposición explicativa de "mi profesora" y va entre comas.' },
+];
+
+// ── STATE ──
+let answered = 0;
+let correct = 0;
+const catScore = {};
+
+function buildQuiz() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  answered = 0; correct = 0;
+
+  const cats = {};
+  QUESTIONS.forEach((q, i) => {
+    if (!cats[q.cat]) cats[q.cat] = [];
+    cats[q.cat].push({ ...q, idx: i });
+  });
+
+  Object.keys(cats).forEach(c => { catScore[c] = { c: 0, t: 0 }; });
+
+  const catInfo = {
+    "R1 · Sucesión de elementos":    { name: "Sucesión de elementos", ex: "Compré kiwis, fresas, sandía e higos." },
+    "R2 · Oraciones yuxtapuestas":   { name: "Oraciones yuxtapuestas", ex: "Oímos el disparo, pensamos en Jorge, salimos corriendo." },
+    "R3 · Pero / aunque / sino / mas": { name: "Antes de pero, aunque, sino, mas", ex: "Me gustaría ir, pero no tengo dinero." },
+    "R4 · Vocativo":                 { name: "Separar el vocativo", ex: "Ven, Carmen, para que hablemos." },
+    "R5 · Expresiones intercaladas": { name: "Expresiones intercaladas", ex: "Es necesario que, además, lo digan en voz alta." },
+    "R6 · Orden invertido":          { name: "Al invertir el orden lógico", ex: "Con unos pocos días de descanso, se curaría." },
+    "R7 · Aposición":               { name: "Separar la aposición", ex: "Les quiero presentar a Luis, mi hermano mayor." },
+  };
+
+  let globalNum = 1;
+  Object.keys(cats).forEach((cat, catIdx) => {
+    const info = catInfo[cat] || { name: cat, ex: '' };
+
+    const secDiv = document.createElement('div');
+    secDiv.className = 'section-block';
+    secDiv.innerHTML = `
+      <div class="section-header">
+        <div class="rule-num">${catIdx + 1}</div>
+        <div class="section-info">
+          <div class="section-name">${info.name}</div>
+          <div class="section-example">Ej: ${info.ex}</div>
+        </div>
+      </div>
+      <div class="section-line-h"></div>
+    `;
+    container.appendChild(secDiv);
+
+    cats[cat].forEach((q) => {
+      const num = globalNum++;
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.dataset.idx = q.idx;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optsHtml = q.opts.map((o, oi) => `
+        <button class="option-btn" onclick="selectAnswer(${q.idx}, ${oi}, this)">
+          <span class="opt-letter">${letters[oi]}.</span>
+          <span>${o}</span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <span class="q-num-badge">#${num}</span>
+        <p class="question-text">${q.q}</p>
+        <div class="options">${optsHtml}</div>
+        <div class="feedback" id="fb-${q.idx}"></div>
+      `;
+      container.appendChild(card);
+    });
+  });
+
+  updateProgress();
+}
+
+function selectAnswer(idx, chosen, btn) {
+  const q = QUESTIONS[idx];
+  const card = btn.closest('.question-card');
+  const allBtns = card.querySelectorAll('.option-btn');
+
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === q.ans;
+
+  allBtns.forEach((b, i) => {
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === chosen && !isCorrect) b.classList.add('wrong');
+  });
+
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  const fb = document.getElementById(`fb-${idx}`);
+  fb.className = `feedback ${isCorrect ? 'correct-fb' : 'wrong-fb'} show`;
+  fb.innerHTML = `<span class="fb-tag">${isCorrect ? '✓ Correcto' : '✗ Incorrecto'}</span>${q.fb}`;
+
+  answered++;
+  if (isCorrect) { correct++; catScore[q.cat].c++; }
+  catScore[q.cat].t++;
+
+  updateProgress();
+
+  if (answered === QUESTIONS.length) {
+    setTimeout(showResults, 700);
+  }
+}
+
+function updateProgress() {
+  const total = QUESTIONS.length;
+  document.getElementById('progressText').textContent = `${answered} / ${total} respondidas`;
+  document.getElementById('progressScore').textContent = `✓ ${correct}`;
+  document.getElementById('progressBar').style.width = `${(answered / total) * 100}%`;
+}
+
+function showResults() {
+  const panel = document.getElementById('scorePanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  document.getElementById('scoreNum').textContent = correct;
+  document.getElementById('scoreOf').textContent = `de ${QUESTIONS.length} correctas`;
+  document.getElementById('bC').textContent = correct;
+  document.getElementById('bW').textContent = QUESTIONS.length - correct;
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  document.getElementById('bP').textContent = pct + '%';
+
+  const msgs = [
+    [0,  40,  'Aún hay trabajo por hacer. ¡Repasa las reglas y vuelve a intentarlo!'],
+    [40, 60,  'Vas por buen camino, pero la coma guarda más secretos de los que crees.'],
+    [60, 80,  '¡Buen dominio! Conoces bien la coma; solo algunos detalles por afinar.'],
+    [80, 95,  '¡Excelente! Tu puntuación es casi impecable.'],
+    [95, 101, '¡Perfecto! Eres un maestro de la coma en español.'],
+  ];
+  const m = msgs.find(([lo, hi]) => pct >= lo && pct < hi);
+  document.getElementById('scoreMsg').textContent = m ? m[2] : '';
+
+  const bd = document.getElementById('catBreakdown');
+  bd.innerHTML = Object.entries(catScore).map(([name, s]) => {
+    const p = s.t > 0 ? Math.round((s.c / s.t) * 100) : 0;
+    return `
+      <div class="cat-row">
+        <span class="cat-label">${name}</span>
+        <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${p}%"></div></div>
+        <span class="cat-pct">${p}%</span>
+      </div>`;
+  }).join('');
+}
+
+function restart() {
+  document.getElementById('scorePanel').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(buildQuiz, 400);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
